@@ -8,7 +8,6 @@ from pydantic import BaseModel, ConfigDict, Field
 class NoteCreate(BaseModel):
     id_evaluation: int = Field(gt=0)
     id_etudiant: int = Field(gt=0)
-    id_saisie_par: int = Field(gt=0)
 
     note_obtenue: Decimal = Field(
         ge=0, max_digits=5, decimal_places=2

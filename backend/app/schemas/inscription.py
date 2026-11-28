@@ -14,7 +14,7 @@ class InscriptionCreate(BaseModel):
     )
 
     niveau: Literal["L1", "L2", "L3", "M1", "M2"]
-    statut: str = Field(default="EN_COURS", max_length=30)
+    statut: Literal["EN_COURS", "VALIDEE", "ABANDONNEE"] = "EN_COURS"
     date_inscription: date
 
 
@@ -26,7 +26,7 @@ class InscriptionResponse(BaseModel):
     id_parcours: int
     annee_universitaire: str
     niveau: str
-    statut: str
+    statut: Literal["EN_COURS", "VALIDEE", "ABANDONNEE"]
     date_inscription: date
 
 
@@ -36,5 +36,5 @@ class InscriptionUpdate(BaseModel):
         default=None, pattern=r"^\d{4}-\d{4}$"
     )
     niveau: Literal["L1", "L2", "L3", "M1", "M2"] | None = None
-    statut: str | None = Field(default=None, max_length=30)
+    statut: Literal["EN_COURS", "VALIDEE", "ABANDONNEE"] | None = None
     date_inscription: date | None = None

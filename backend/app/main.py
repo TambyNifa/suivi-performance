@@ -1,6 +1,8 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from app.db.database import Base, engine
 
@@ -17,6 +19,7 @@ from app.models.prediction import Prediction
 
 # Import des routeurs
 from app.api.routes.health import router as health_router
+from app.api.routes.auth import router as auth_router
 from app.api.routes.utilisateurs import router as utilisateurs_router
 from app.api.routes.mentions import router as mentions_router
 from app.api.routes.parcours import router as parcours_router
@@ -24,6 +27,7 @@ from app.api.routes.inscriptions import router as inscriptions_router
 from app.api.routes.matieres import router as matieres_router
 from app.api.routes.evaluations import router as evaluations_router
 from app.api.routes.notes import router as notes_router
+from app.api.routes.resultats import router as resultats_router
 
 
 app = FastAPI(
@@ -31,6 +35,22 @@ app = FastAPI(
     description="API de suivi et de prédiction des performances académiques",
     version="1.0.0"
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def traiter_erreur_validation(
+    request: Request,
+    exc: RequestValidationError,
+):
+    erreurs = [
+        {
+            "loc": list(erreur.get("loc", ())),
+            "msg": erreur.get("msg", "Valeur invalide"),
+            "type": erreur.get("type", "value_error"),
+        }
+        for erreur in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": erreurs})
 
 
 # Création des tables manquantes
@@ -57,6 +77,11 @@ app.include_router(
     health_router,
     prefix="/api/v1",
     tags=["Santé de l'API"]
+)
+
+app.include_router(
+    auth_router,
+    prefix="/api/v1"
 )
 
 app.include_router(
@@ -91,6 +116,11 @@ app.include_router(
 
 app.include_router(
     notes_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    resultats_router,
     prefix="/api/v1"
 )
 

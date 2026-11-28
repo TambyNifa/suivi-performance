@@ -95,7 +95,7 @@ export default function FormulaireChamps({ champs, valeurs, onChange, mode }) {
               type={TYPES_INPUT[champ.type] || "text"}
               step={champ.step || (champ.type === "decimal" ? "0.01" : undefined)}
               min={champ.min}
-              max={champ.max}
+              max={typeof champ.max === "function" ? champ.max(valeurs) : champ.max}
               pattern={champ.pattern}
               title={champ.aide}
               placeholder={champ.placeholder}

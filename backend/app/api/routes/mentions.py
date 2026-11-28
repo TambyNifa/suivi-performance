@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
+from app.api.dependencies import require_roles
 from app.models.mention import Mention
 from app.schemas.mention import (
     MentionCreate,
@@ -13,7 +14,8 @@ from app.schemas.mention import (
 
 router = APIRouter(
     prefix="/mentions",
-    tags=["Gestion des mentions"]
+    tags=["Gestion des mentions"],
+    dependencies=[Depends(require_roles("ADMIN", "SCOLARITE"))],
 )
 
 

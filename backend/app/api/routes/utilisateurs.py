@@ -3,6 +3,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
+from app.api.dependencies import require_roles
+from app.core.security import PASSWORD_HASHER
 from app.models.utilisateur import Utilisateur
 from app.schemas.utilisateur import (
     UtilisateurCreate,
@@ -12,7 +14,8 @@ from app.schemas.utilisateur import (
 
 router = APIRouter(
     prefix="/utilisateurs",
-    tags=["Gestion des utilisateurs"]
+    tags=["Gestion des utilisateurs"],
+    dependencies=[Depends(require_roles("ADMIN"))],
 )
 
 CHAMPS_OBLIGATOIRES = ("nom", "prenom", "email", "actif")
@@ -89,7 +92,7 @@ def creer_utilisateur(
         nom=utilisateur_data.nom,
         prenom=utilisateur_data.prenom,
         email=utilisateur_data.email,
-        mot_de_passe=utilisateur_data.mot_de_passe,
+        mot_de_passe=PASSWORD_HASHER.hash(utilisateur_data.mot_de_passe),
         role=utilisateur_data.role,
         matricule=utilisateur_data.matricule,
         date_naissance=utilisateur_data.date_naissance,

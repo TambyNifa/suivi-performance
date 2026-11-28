@@ -1,7 +1,12 @@
 import Icon from "./Icon";
 import { groupes, navigation } from "../config/navigation";
 
-export default function Sidebar({ pageActive, onSelection, ouverte, onFermer }) {
+export default function Sidebar({ pageActive, onSelection, ouverte, onFermer, role }) {
+  const navigationAccessible = navigation.filter((item) => item.roles.includes(role));
+  const groupesAccessibles = groupes.filter((groupe) =>
+    navigationAccessible.some((item) => item.groupe === groupe),
+  );
+
   return (
     <>
       {ouverte && <div className="sidebar-overlay" onClick={onFermer} />}
@@ -21,11 +26,11 @@ export default function Sidebar({ pageActive, onSelection, ouverte, onFermer }) 
         </div>
 
         <nav className="sidebar__nav">
-          {groupes.map((groupe) => (
+          {groupesAccessibles.map((groupe) => (
             <div className="sidebar__group" key={groupe}>
               <p className="sidebar__group-title">{groupe}</p>
 
-              {navigation
+              {navigationAccessible
                 .filter((item) => item.groupe === groupe)
                 .map((item) => (
                   <button

@@ -1,5 +1,22 @@
 const API_URL = "http://localhost:8000/api/v1";
 
+async function fetchApi(url, options = {}) {
+    const response = await globalThis.fetch(url, {
+        ...options,
+        credentials: "include",
+    });
+
+    if (
+        response.status === 401 &&
+        !url.endsWith("/auth/login") &&
+        !url.endsWith("/auth/me")
+    ) {
+        window.dispatchEvent(new Event("auth:expired"));
+    }
+
+    return response;
+}
+
 const TRADUCTIONS_ERREURS = {
     "Field required": "Champ obligatoire",
     "Input should be a valid integer": "Doit être un nombre entier",
@@ -72,27 +89,60 @@ async function traiterReponse(response) {
 }
 
 export async function verifierBackend() {
-    const response = await fetch(`${API_URL}/health`);
+    const response = await fetchApi(`${API_URL}/health`);
     return traiterReponse(response);
 }
 
 export async function verifierBaseDeDonnees() {
-    const response = await fetch(`${API_URL}/db-check`);
+    const response = await fetchApi(`${API_URL}/db-check`);
+    return traiterReponse(response);
+}
+
+export async function verifierSession() {
+    const response = await fetchApi(`${API_URL}/auth/me`);
+    return traiterReponse(response);
+}
+
+export async function listerEtudiants() {
+    const response = await fetchApi(`${API_URL}/auth/etudiants`);
+    return traiterReponse(response);
+}
+
+export async function connecter(donnees) {
+    const response = await fetchApi(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donnees),
+    });
+
+    return traiterReponse(response);
+}
+
+export async function deconnecter() {
+    const response = await fetchApi(`${API_URL}/auth/logout`, {
+        method: "POST",
+    });
+
+    return traiterReponse(response);
+}
+
+export async function obtenirDonneesAcademiques() {
+    const response = await fetchApi(`${API_URL}/auth/me/academic`);
     return traiterReponse(response);
 }
 
 export async function listerMentions() {
-    const response = await fetch(`${API_URL}/mentions/`);
+    const response = await fetchApi(`${API_URL}/mentions/`);
     return traiterReponse(response);
 }
 
 export async function obtenirMention(mentionId) {
-    const response = await fetch(`${API_URL}/mentions/${mentionId}`);
+    const response = await fetchApi(`${API_URL}/mentions/${mentionId}`);
     return traiterReponse(response);
 }
 
 export async function creerMention(donnees) {
-    const response = await fetch(`${API_URL}/mentions/`, {
+    const response = await fetchApi(`${API_URL}/mentions/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -102,7 +152,7 @@ export async function creerMention(donnees) {
 }
 
 export async function modifierMention(mentionId, donnees) {
-    const response = await fetch(`${API_URL}/mentions/${mentionId}`, {
+    const response = await fetchApi(`${API_URL}/mentions/${mentionId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -112,7 +162,7 @@ export async function modifierMention(mentionId, donnees) {
 }
 
 export async function supprimerMention(mentionId) {
-    const response = await fetch(`${API_URL}/mentions/${mentionId}`, {
+    const response = await fetchApi(`${API_URL}/mentions/${mentionId}`, {
         method: "DELETE",
     });
 
@@ -120,17 +170,17 @@ export async function supprimerMention(mentionId) {
 }
 
 export async function listerParcours() {
-    const response = await fetch(`${API_URL}/parcours/`);
+    const response = await fetchApi(`${API_URL}/parcours/`);
     return traiterReponse(response);
 }
 
 export async function obtenirParcours(parcoursId) {
-    const response = await fetch(`${API_URL}/parcours/${parcoursId}`);
+    const response = await fetchApi(`${API_URL}/parcours/${parcoursId}`);
     return traiterReponse(response);
 }
 
 export async function creerParcours(donnees) {
-    const response = await fetch(`${API_URL}/parcours/`, {
+    const response = await fetchApi(`${API_URL}/parcours/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -140,7 +190,7 @@ export async function creerParcours(donnees) {
 }
 
 export async function modifierParcours(parcoursId, donnees) {
-    const response = await fetch(`${API_URL}/parcours/${parcoursId}`, {
+    const response = await fetchApi(`${API_URL}/parcours/${parcoursId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -150,7 +200,7 @@ export async function modifierParcours(parcoursId, donnees) {
 }
 
 export async function supprimerParcours(parcoursId) {
-    const response = await fetch(`${API_URL}/parcours/${parcoursId}`, {
+    const response = await fetchApi(`${API_URL}/parcours/${parcoursId}`, {
         method: "DELETE",
     });
 
@@ -158,17 +208,17 @@ export async function supprimerParcours(parcoursId) {
 }
 
 export async function listerInscriptions() {
-    const response = await fetch(`${API_URL}/inscriptions/`);
+    const response = await fetchApi(`${API_URL}/inscriptions/`);
     return traiterReponse(response);
 }
 
 export async function obtenirInscription(inscriptionId) {
-    const response = await fetch(`${API_URL}/inscriptions/${inscriptionId}`);
+    const response = await fetchApi(`${API_URL}/inscriptions/${inscriptionId}`);
     return traiterReponse(response);
 }
 
 export async function creerInscription(donnees) {
-    const response = await fetch(`${API_URL}/inscriptions/`, {
+    const response = await fetchApi(`${API_URL}/inscriptions/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -178,7 +228,7 @@ export async function creerInscription(donnees) {
 }
 
 export async function modifierInscription(inscriptionId, donnees) {
-    const response = await fetch(`${API_URL}/inscriptions/${inscriptionId}`, {
+    const response = await fetchApi(`${API_URL}/inscriptions/${inscriptionId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -188,7 +238,7 @@ export async function modifierInscription(inscriptionId, donnees) {
 }
 
 export async function supprimerInscription(inscriptionId) {
-    const response = await fetch(`${API_URL}/inscriptions/${inscriptionId}`, {
+    const response = await fetchApi(`${API_URL}/inscriptions/${inscriptionId}`, {
         method: "DELETE",
     });
 
@@ -196,17 +246,17 @@ export async function supprimerInscription(inscriptionId) {
 }
 
 export async function listerMatieres() {
-    const response = await fetch(`${API_URL}/matieres/`);
+    const response = await fetchApi(`${API_URL}/matieres/`);
     return traiterReponse(response);
 }
 
 export async function obtenirMatiere(matiereId) {
-    const response = await fetch(`${API_URL}/matieres/${matiereId}`);
+    const response = await fetchApi(`${API_URL}/matieres/${matiereId}`);
     return traiterReponse(response);
 }
 
 export async function creerMatiere(donnees) {
-    const response = await fetch(`${API_URL}/matieres/`, {
+    const response = await fetchApi(`${API_URL}/matieres/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -216,7 +266,7 @@ export async function creerMatiere(donnees) {
 }
 
 export async function modifierMatiere(matiereId, donnees) {
-    const response = await fetch(`${API_URL}/matieres/${matiereId}`, {
+    const response = await fetchApi(`${API_URL}/matieres/${matiereId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -226,7 +276,7 @@ export async function modifierMatiere(matiereId, donnees) {
 }
 
 export async function supprimerMatiere(matiereId) {
-    const response = await fetch(`${API_URL}/matieres/${matiereId}`, {
+    const response = await fetchApi(`${API_URL}/matieres/${matiereId}`, {
         method: "DELETE",
     });
 
@@ -234,17 +284,17 @@ export async function supprimerMatiere(matiereId) {
 }
 
 export async function listerEvaluations() {
-    const response = await fetch(`${API_URL}/evaluations/`);
+    const response = await fetchApi(`${API_URL}/evaluations/`);
     return traiterReponse(response);
 }
 
 export async function obtenirEvaluation(evaluationId) {
-    const response = await fetch(`${API_URL}/evaluations/${evaluationId}`);
+    const response = await fetchApi(`${API_URL}/evaluations/${evaluationId}`);
     return traiterReponse(response);
 }
 
 export async function creerEvaluation(donnees) {
-    const response = await fetch(`${API_URL}/evaluations/`, {
+    const response = await fetchApi(`${API_URL}/evaluations/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -254,7 +304,7 @@ export async function creerEvaluation(donnees) {
 }
 
 export async function modifierEvaluation(evaluationId, donnees) {
-    const response = await fetch(`${API_URL}/evaluations/${evaluationId}`, {
+    const response = await fetchApi(`${API_URL}/evaluations/${evaluationId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -264,7 +314,7 @@ export async function modifierEvaluation(evaluationId, donnees) {
 }
 
 export async function supprimerEvaluation(evaluationId) {
-    const response = await fetch(`${API_URL}/evaluations/${evaluationId}`, {
+    const response = await fetchApi(`${API_URL}/evaluations/${evaluationId}`, {
         method: "DELETE",
     });
 
@@ -272,17 +322,17 @@ export async function supprimerEvaluation(evaluationId) {
 }
 
 export async function listerNotes() {
-    const response = await fetch(`${API_URL}/notes/`);
+    const response = await fetchApi(`${API_URL}/notes/`);
     return traiterReponse(response);
 }
 
 export async function obtenirNote(noteId) {
-    const response = await fetch(`${API_URL}/notes/${noteId}`);
+    const response = await fetchApi(`${API_URL}/notes/${noteId}`);
     return traiterReponse(response);
 }
 
 export async function creerNote(donnees) {
-    const response = await fetch(`${API_URL}/notes/`, {
+    const response = await fetchApi(`${API_URL}/notes/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -292,7 +342,7 @@ export async function creerNote(donnees) {
 }
 
 export async function modifierNote(noteId, donnees) {
-    const response = await fetch(`${API_URL}/notes/${noteId}`, {
+    const response = await fetchApi(`${API_URL}/notes/${noteId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -302,7 +352,7 @@ export async function modifierNote(noteId, donnees) {
 }
 
 export async function supprimerNote(noteId) {
-    const response = await fetch(`${API_URL}/notes/${noteId}`, {
+    const response = await fetchApi(`${API_URL}/notes/${noteId}`, {
         method: "DELETE",
     });
 
@@ -314,17 +364,17 @@ export async function listeVide() {
 }
 
 export async function listerUtilisateurs() {
-    const response = await fetch(`${API_URL}/utilisateurs/`);
+    const response = await fetchApi(`${API_URL}/utilisateurs/`);
     return traiterReponse(response);
 }
 
 export async function obtenirUtilisateur(utilisateurId) {
-    const response = await fetch(`${API_URL}/utilisateurs/${utilisateurId}`);
+    const response = await fetchApi(`${API_URL}/utilisateurs/${utilisateurId}`);
     return traiterReponse(response);
 }
 
 export async function creerUtilisateur(donnees) {
-    const response = await fetch(`${API_URL}/utilisateurs/`, {
+    const response = await fetchApi(`${API_URL}/utilisateurs/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -334,7 +384,7 @@ export async function creerUtilisateur(donnees) {
 }
 
 export async function modifierUtilisateur(utilisateurId, donnees) {
-    const response = await fetch(`${API_URL}/utilisateurs/${utilisateurId}`, {
+    const response = await fetchApi(`${API_URL}/utilisateurs/${utilisateurId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donnees),
@@ -344,7 +394,7 @@ export async function modifierUtilisateur(utilisateurId, donnees) {
 }
 
 export async function supprimerUtilisateur(utilisateurId) {
-    const response = await fetch(`${API_URL}/utilisateurs/${utilisateurId}`, {
+    const response = await fetchApi(`${API_URL}/utilisateurs/${utilisateurId}`, {
         method: "DELETE",
     });
 
@@ -352,6 +402,13 @@ export async function supprimerUtilisateur(utilisateurId) {
 }
 
 export async function listerPredictions() {
-    const response = await fetch(`${API_URL}/predictions/`);
+    const response = await fetchApi(`${API_URL}/predictions/`);
+    return traiterReponse(response);
+}
+
+export async function calculerResultatSemestriel(inscriptionId, semestre) {
+    const response = await fetchApi(
+        `${API_URL}/resultats-academiques/inscriptions/${inscriptionId}/semestres/${semestre}/calcul`,
+    );
     return traiterReponse(response);
 }

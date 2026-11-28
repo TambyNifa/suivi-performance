@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
+from app.api.dependencies import require_roles
 from app.models.inscription import Inscription
 from app.models.parcours import Parcours
 from app.models.utilisateur import Utilisateur
@@ -14,7 +15,8 @@ from app.schemas.inscription import (
 
 router = APIRouter(
     prefix="/inscriptions",
-    tags=["Gestion des inscriptions"]
+    tags=["Gestion des inscriptions"],
+    dependencies=[Depends(require_roles("ADMIN", "SCOLARITE"))],
 )
 
 CHAMPS_OBLIGATOIRES = (
@@ -37,6 +39,12 @@ def verifier_etudiant_existant(db: Session, etudiant_id: int):
             detail="L'étudiant indiqué n'existe pas."
         )
 
+    if etudiant.role != "ETUDIANT":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="L'utilisateur indiqué n'a pas le rôle ETUDIANT.",
+        )
+
     return etudiant
 
 
@@ -54,10 +62,17 @@ def verifier_parcours_existant(db: Session, parcours_id: int):
     return parcours
 
 
-def verifier_inscription_existante(db: Session, inscription_id: int):
-    inscription = db.query(Inscription).filter(
+def verifier_inscription_existante(
+    db: Session,
+    inscription_id: int,
+    verrouiller: bool = False,
+):
+    requete = db.query(Inscription).filter(
         Inscription.id_inscription == inscription_id
-    ).first()
+    )
+    if verrouiller:
+        requete = requete.with_for_update()
+    inscription = requete.first()
 
     if inscription is None:
         raise HTTPException(
@@ -178,7 +193,9 @@ def modifier_inscription(
     inscription_data: InscriptionUpdate,
     db: Session = Depends(get_db)
 ):
-    inscription = verifier_inscription_existante(db, inscription_id)
+    inscription = verifier_inscription_existante(
+        db, inscription_id, verrouiller=True
+    )
 
     modifications = inscription_data.model_dump(exclude_unset=True)
 
@@ -229,7 +246,9 @@ def supprimer_inscription(
     inscription_id: int,
     db: Session = Depends(get_db)
 ):
-    inscription = verifier_inscription_existante(db, inscription_id)
+    inscription = verifier_inscription_existante(
+        db, inscription_id, verrouiller=True
+    )
 
     db.delete(inscription)
 

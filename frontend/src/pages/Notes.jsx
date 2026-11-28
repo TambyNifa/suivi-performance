@@ -3,24 +3,25 @@ import { useListe } from "../hooks/useListe";
 import {
   creerNote,
   listerEvaluations,
+  listerEtudiants,
   listerNotes,
-  listerUtilisateurs,
   modifierNote,
   supprimerNote,
 } from "../services/api";
 
 export default function Notes() {
   const evaluations = useListe(listerEvaluations);
-  const utilisateurs = useListe(listerUtilisateurs);
+  const utilisateurs = useListe(listerEtudiants);
 
   const optionsEvaluations = evaluations.donnees.map((item) => ({
     value: item.id_evaluation,
     label: `${item.titre} (n°${item.id_evaluation})`,
+    noteMaximale: item.note_maximale,
   }));
 
   const optionsUtilisateurs = utilisateurs.donnees.map((item) => ({
     value: item.id_utilisateur,
-    label: `${`${item.prenom || ""} ${item.nom || ""}`.trim() || `Utilisateur #${item.id_utilisateur}`} (${item.role})`,
+    label: `${`${item.prenom || ""} ${item.nom || ""}`.trim() || `Étudiant #${item.id_utilisateur}`}`,
   }));
 
   const colonnes = [
@@ -40,14 +41,15 @@ export default function Notes() {
         optionsEvaluations.find((option) => option.value === ligne.id_evaluation)?.label ||
         `#${ligne.id_evaluation}`,
     },
-    { cle: "note_obtenue", libelle: "Note" },
     {
-      cle: "id_saisie_par",
-      libelle: "Saisie par",
-      rendu: (ligne) =>
-        optionsUtilisateurs.find(
-          (option) => option.value === ligne.id_saisie_par,
-        )?.label || `#${ligne.id_saisie_par}`,
+      cle: "note_obtenue",
+      libelle: "Note",
+      rendu: (ligne) => {
+        const evaluation = evaluations.donnees.find(
+          (item) => item.id_evaluation === ligne.id_evaluation,
+        );
+        return `${ligne.note_obtenue} / ${evaluation?.note_maximale ?? "?"}`;
+      },
     },
     {
       cle: "date_saisie",
@@ -82,15 +84,11 @@ export default function Notes() {
       type: "decimal",
       step: "0.01",
       min: "0",
+      max: (valeurs) =>
+        optionsEvaluations.find(
+          (option) => option.value === valeurs.id_evaluation,
+        )?.noteMaximale,
       obligatoire: true,
-    },
-    {
-      nom: "id_saisie_par",
-      libelle: "Saisie par",
-      type: "select",
-      options: optionsUtilisateurs,
-      obligatoire: true,
-      creationSeulement: true,
     },
   ];
 

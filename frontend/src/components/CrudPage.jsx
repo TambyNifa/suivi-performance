@@ -64,6 +64,14 @@ export default function CrudPage({
   function valeursInitiales(mode, ligne) {
     const valeurs = {};
 
+    if (mode === "edition" && ligne) {
+      champs
+        .filter((champ) => champ.creationSeulement)
+        .forEach((champ) => {
+          valeurs[champ.nom] = ligne[champ.nom] ?? "";
+        });
+    }
+
     champsActifs(mode).forEach((champ) => {
       if (ligne) {
         valeurs[champ.nom] = ligne[champ.nom] ?? "";
