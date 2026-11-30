@@ -2,6 +2,7 @@ export const navigation = [
   { id: "dashboard", label: "Tableau de bord", icon: "dashboard", groupe: "Principal", roles: ["ADMIN", "SCOLARITE"] },
   { id: "mentions", label: "Mentions", icon: "mentions", groupe: "Gestion académique", roles: ["ADMIN", "SCOLARITE"] },
   { id: "parcours", label: "Parcours", icon: "parcours", groupe: "Gestion académique", roles: ["ADMIN", "SCOLARITE"] },
+  { id: "etudiants", label: "Étudiants", icon: "utilisateurs", groupe: "Gestion académique", roles: ["ADMIN", "SCOLARITE"] },
   { id: "inscriptions", label: "Inscriptions", icon: "inscriptions", groupe: "Gestion académique", roles: ["ADMIN", "SCOLARITE"] },
   { id: "matieres", label: "Matières", icon: "matieres", groupe: "Gestion académique", roles: ["ADMIN", "SCOLARITE"] },
   { id: "evaluations", label: "Évaluations", icon: "evaluations", groupe: "Gestion académique", roles: ["ADMIN", "SCOLARITE"] },

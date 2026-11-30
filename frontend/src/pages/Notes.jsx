@@ -20,8 +20,8 @@ export default function Notes() {
   }));
 
   const optionsUtilisateurs = utilisateurs.donnees.map((item) => ({
-    value: item.id_utilisateur,
-    label: `${`${item.prenom || ""} ${item.nom || ""}`.trim() || `Étudiant #${item.id_utilisateur}`}`,
+    value: item.id_etudiant,
+    label: `${`${item.prenom || ""} ${item.nom || ""}`.trim() || `Étudiant #${item.id_etudiant}`}`,
   }));
 
   const colonnes = [

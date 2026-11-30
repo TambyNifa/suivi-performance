@@ -8,6 +8,7 @@ from app.db.database import Base, engine
 
 # Import des modèles pour enregistrer les tables
 from app.models.utilisateur import Utilisateur
+from app.models.etudiant import Etudiant
 from app.models.mention import Mention
 from app.models.parcours import Parcours
 from app.models.inscription import Inscription
@@ -28,6 +29,7 @@ from app.api.routes.matieres import router as matieres_router
 from app.api.routes.evaluations import router as evaluations_router
 from app.api.routes.notes import router as notes_router
 from app.api.routes.resultats import router as resultats_router
+from app.api.routes.etudiants import router as etudiants_router
 
 
 app = FastAPI(
@@ -86,6 +88,11 @@ app.include_router(
 
 app.include_router(
     utilisateurs_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    etudiants_router,
     prefix="/api/v1"
 )
 

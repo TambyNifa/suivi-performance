@@ -52,7 +52,7 @@ export default function Resultats() {
 
   const optionsInscription = inscriptions.donnees.map((inscription) => {
     const etudiant = etudiants.donnees.find(
-      (item) => item.id_utilisateur === inscription.id_etudiant,
+      (item) => item.id_etudiant === inscription.id_etudiant,
     );
     const nom = etudiant
       ? `${etudiant.prenom} ${etudiant.nom}${etudiant.matricule ? ` (${etudiant.matricule})` : ""}`

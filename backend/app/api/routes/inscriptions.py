@@ -6,7 +6,7 @@ from app.api.dependencies import get_db
 from app.api.dependencies import require_roles
 from app.models.inscription import Inscription
 from app.models.parcours import Parcours
-from app.models.utilisateur import Utilisateur
+from app.models.etudiant import Etudiant
 from app.schemas.inscription import (
     InscriptionCreate,
     InscriptionResponse,
@@ -29,20 +29,14 @@ CHAMPS_OBLIGATOIRES = (
 
 
 def verifier_etudiant_existant(db: Session, etudiant_id: int):
-    etudiant = db.query(Utilisateur).filter(
-        Utilisateur.id_utilisateur == etudiant_id
+    etudiant = db.query(Etudiant).filter(
+        Etudiant.id_etudiant == etudiant_id
     ).first()
 
     if etudiant is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="L'étudiant indiqué n'existe pas."
-        )
-
-    if etudiant.role != "ETUDIANT":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="L'utilisateur indiqué n'a pas le rôle ETUDIANT.",
         )
 
     return etudiant

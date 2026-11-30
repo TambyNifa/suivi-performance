@@ -20,7 +20,7 @@ class Inscription(Base):
 
     id_etudiant = Column(
         Integer,
-        ForeignKey("utilisateurs.id_utilisateur"),
+        ForeignKey("etudiants.id_etudiant"),
         nullable=False
     )
 
@@ -36,6 +36,7 @@ class Inscription(Base):
     date_inscription = Column(Date, nullable=False)
 
     parcours = relationship("Parcours", back_populates="inscriptions")
+    etudiant = relationship("Etudiant", back_populates="inscriptions")
 
     __table_args__ = (
         UniqueConstraint(

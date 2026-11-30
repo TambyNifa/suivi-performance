@@ -52,7 +52,6 @@ def creer_administrateur_initial() -> None:
                 email=donnees.email,
                 mot_de_passe=PASSWORD_HASHER.hash(donnees.mot_de_passe),
                 role=donnees.role,
-                matricule=donnees.matricule,
                 date_naissance=donnees.date_naissance,
                 telephone=donnees.telephone,
             )

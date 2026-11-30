@@ -19,6 +19,7 @@ from app.models.parcours import Parcours
 from app.models.prediction import Prediction
 from app.models.resultat_academique import ResultatAcademique
 from app.models.utilisateur import Utilisateur
+from app.models.etudiant import Etudiant
 from app.schemas.auth import (
     ConnexionRequest,
     DonneesAcademiquesResponse,
@@ -108,20 +109,19 @@ def obtenir_session(
 )
 def lister_etudiants(db: Session = Depends(get_db)):
     etudiants = (
-        db.query(Utilisateur)
-        .filter(Utilisateur.role == "ETUDIANT", Utilisateur.actif.is_(True))
+        db.query(Etudiant)
         .with_entities(
-            Utilisateur.id_utilisateur,
-            Utilisateur.nom,
-            Utilisateur.prenom,
-            Utilisateur.matricule,
+            Etudiant.id_etudiant,
+            Etudiant.nom,
+            Etudiant.prenom,
+            Etudiant.matricule,
         )
-        .order_by(Utilisateur.nom, Utilisateur.prenom)
+        .order_by(Etudiant.nom, Etudiant.prenom)
         .all()
     )
     return [
         {
-            "id_utilisateur": etudiant.id_utilisateur,
+            "id_etudiant": etudiant.id_etudiant,
             "nom": etudiant.nom,
             "prenom": etudiant.prenom,
             "matricule": etudiant.matricule,

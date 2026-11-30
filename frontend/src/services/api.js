@@ -104,7 +104,32 @@ export async function verifierSession() {
 }
 
 export async function listerEtudiants() {
-    const response = await fetchApi(`${API_URL}/auth/etudiants`);
+    const response = await fetchApi(`${API_URL}/etudiants/`);
+    return traiterReponse(response);
+}
+
+export async function creerEtudiant(donnees) {
+    const response = await fetchApi(`${API_URL}/etudiants/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donnees),
+    });
+    return traiterReponse(response);
+}
+
+export async function modifierEtudiant(etudiantId, donnees) {
+    const response = await fetchApi(`${API_URL}/etudiants/${etudiantId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donnees),
+    });
+    return traiterReponse(response);
+}
+
+export async function supprimerEtudiant(etudiantId) {
+    const response = await fetchApi(`${API_URL}/etudiants/${etudiantId}`, {
+        method: "DELETE",
+    });
     return traiterReponse(response);
 }
 

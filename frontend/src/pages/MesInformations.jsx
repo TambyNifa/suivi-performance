@@ -85,7 +85,6 @@ export default function MesInformations({ utilisateur }) {
       <section className="panel student-profile">
         <h3>Mon compte</h3>
         <p><strong>{nom}</strong> · {utilisateur.email}</p>
-        <p>Matricule : {utilisateur.matricule || "Non renseigné"}</p>
       </section>
 
       {erreur && <div className="alert alert--erreur" role="alert">{erreur}</div>}

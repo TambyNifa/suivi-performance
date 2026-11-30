@@ -4,6 +4,7 @@ const TYPES_INPUT = {
   date: "date",
   email: "email",
   password: "password",
+  tel: "tel",
 };
 
 function lireValeur(champ, brut) {

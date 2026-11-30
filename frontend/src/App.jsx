@@ -6,6 +6,7 @@ import { obtenirPage } from "./config/navigation";
 import Connexion from "./pages/Connexion";
 import Dashboard from "./pages/Dashboard";
 import Evaluations from "./pages/Evaluations";
+import Etudiants from "./pages/Etudiants";
 import Inscriptions from "./pages/Inscriptions";
 import Matieres from "./pages/Matieres";
 import Mentions from "./pages/Mentions";
@@ -25,6 +26,7 @@ const pages = {
   inscriptions: Inscriptions,
   matieres: Matieres,
   evaluations: Evaluations,
+  etudiants: Etudiants,
   notes: Notes,
   predictions: Predictions,
   resultats: Resultats,

@@ -15,12 +15,7 @@ class UtilisateurCreate(BaseModel):
         max_length=128
     )
 
-    role: Literal["ADMIN", "SCOLARITE", "ETUDIANT"]
-
-    matricule: str | None = Field(
-        default=None,
-        max_length=30
-    )
+    role: Literal["ADMIN", "SCOLARITE"]
 
     date_naissance: date | None = None
 
@@ -39,7 +34,6 @@ class UtilisateurResponse(BaseModel):
     email: EmailStr
     role: str
 
-    matricule: str | None
     date_naissance: date | None
     telephone: str | None
 

@@ -13,10 +13,10 @@ class ConnexionRequest(BaseModel):
 
 
 class EtudiantOptionResponse(BaseModel):
-    id_utilisateur: int
+    id_etudiant: int
     nom: str
     prenom: str
-    matricule: str | None
+    matricule: str
 
 
 class InscriptionEtudiantResponse(BaseModel):

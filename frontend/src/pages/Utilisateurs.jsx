@@ -6,7 +6,7 @@ import {
   supprimerUtilisateur,
 } from "../services/api";
 
-const roles = ["ADMIN", "SCOLARITE", "ETUDIANT"].map((valeur) => ({
+const roles = ["ADMIN", "SCOLARITE"].map((valeur) => ({
   value: valeur,
   label: valeur,
 }));
@@ -25,7 +25,6 @@ const colonnes = [
   },
   { cle: "email", libelle: "Email" },
   { cle: "role", libelle: "Rôle" },
-  { cle: "matricule", libelle: "Matricule" },
   {
     cle: "actif",
     libelle: "Statut",
@@ -81,12 +80,6 @@ const champs = [
     creationSeulement: true,
   },
   {
-    nom: "matricule",
-    libelle: "Matricule",
-    maxLongueur: 30,
-    creationSeulement: true,
-  },
-  {
     nom: "date_naissance",
     libelle: "Date de naissance",
     type: "date",
@@ -116,7 +109,7 @@ export default function Utilisateurs() {
       idCle="id_utilisateur"
       colonnes={colonnes}
       champs={champs}
-      searchKeys={["nom", "prenom", "email", "matricule", "role"]}
+      searchKeys={["nom", "prenom", "email", "role"]}
       api={{
         lister: listerUtilisateurs,
         creer: creerUtilisateur,

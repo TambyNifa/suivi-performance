@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user, get_db, require_roles
 from app.models.evaluation import Evaluation
+from app.models.etudiant import Etudiant
 from app.models.inscription import Inscription
 from app.models.matiere import Matiere
 from app.models.note import Note
@@ -35,22 +36,22 @@ def verifier_evaluation_existante(db: Session, evaluation_id: int):
     return evaluation
 
 
-def verifier_utilisateur_existant(
+def verifier_etudiant_existant(
     db: Session,
-    utilisateur_id: int,
+    etudiant_id: int,
     message: str
 ):
-    utilisateur = db.query(Utilisateur).filter(
-        Utilisateur.id_utilisateur == utilisateur_id
+    etudiant = db.query(Etudiant).filter(
+        Etudiant.id_etudiant == etudiant_id
     ).first()
 
-    if utilisateur is None:
+    if etudiant is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=message
         )
 
-    return utilisateur
+    return etudiant
 
 
 def verifier_note_existante(db: Session, note_id: int):
@@ -146,20 +147,11 @@ def creer_note(
         note_data.id_evaluation
     )
 
-    verifier_utilisateur_existant(
+    verifier_etudiant_existant(
         db,
         note_data.id_etudiant,
         "L'étudiant indiqué n'existe pas."
     )
-    etudiant = db.query(Utilisateur).filter(
-        Utilisateur.id_utilisateur == note_data.id_etudiant
-    ).first()
-    if etudiant.role != "ETUDIANT":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="L'utilisateur indiqué n'a pas le rôle ETUDIANT.",
-        )
-
     verifier_inscription_admissible(
         db,
         note_data.id_etudiant,
@@ -254,10 +246,10 @@ def modifier_note(
                 detail="L'évaluation associée à cette note n'existe pas."
             )
 
-        etudiant = db.query(Utilisateur).filter(
-            Utilisateur.id_utilisateur == note.id_etudiant
+        etudiant = db.query(Etudiant).filter(
+            Etudiant.id_etudiant == note.id_etudiant
         ).first()
-        if etudiant is None or etudiant.role != "ETUDIANT":
+        if etudiant is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="L'étudiant associé à cette note n'est plus valide.",

@@ -29,9 +29,9 @@ export default function Inscriptions() {
   }));
 
   const optionsUtilisateurs = utilisateurs.donnees.map((item) => ({
-    value: item.id_utilisateur,
+    value: item.id_etudiant,
     label: [
-      `${item.prenom || ""} ${item.nom || ""}`.trim() || `Étudiant #${item.id_utilisateur}`,
+      `${item.prenom || ""} ${item.nom || ""}`.trim() || `Étudiant #${item.id_etudiant}`,
       item.matricule ? `Matricule ${item.matricule}` : "Sans matricule",
     ].join(" — "),
   }));
