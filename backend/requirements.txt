@@ -6,3 +6,7 @@ email-validator>=2.0
 uvicorn[standard]>=0.27
 argon2-cffi>=23.1
 PyJWT>=2.8
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+joblib>=1.3

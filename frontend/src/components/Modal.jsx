@@ -1,3 +1,5 @@
+import { useEffect, useId } from "react";
+
 export default function Modal({
   ouvert,
   titre,
@@ -8,15 +10,34 @@ export default function Modal({
   libelleValider = "Enregistrer",
   desactive = false,
 }) {
+  const titreId = useId();
+
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    const surEchap = (event) => {
+      if (event.key === "Escape") {
+        onFermer();
+      }
+    };
+    window.addEventListener("keydown", surEchap);
+    return () => window.removeEventListener("keydown", surEchap);
+  }, [ouvert, onFermer]);
+
   if (!ouvert) {
     return null;
   }
 
   return (
     <div className="modal-overlay" onClick={onFermer}>
-      <div className="modal" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titreId}
+        onClick={(event) => event.stopPropagation()}
+      >
         <header className="modal__header">
-          <h3>{titre}</h3>
+          <h3 id={titreId}>{titre}</h3>
           <button
             type="button"
             className="icon-button"
@@ -31,6 +52,7 @@ export default function Modal({
               stroke="currentColor"
               strokeWidth="1.8"
               strokeLinecap="round"
+              aria-hidden="true"
             >
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
