@@ -4,6 +4,7 @@ from sqlalchemy import (
     Numeric, DateTime, CheckConstraint
 )
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 from app.db.database import Base
 
 
@@ -14,7 +15,7 @@ class Prediction(Base):
 
     id_etudiant = Column(
         Integer,
-        ForeignKey("utilisateurs.id_utilisateur"),
+        ForeignKey("etudiants.id_etudiant"),
         nullable=False
     )
 
@@ -37,6 +38,8 @@ class Prediction(Base):
         server_default=func.now(),
         nullable=False
     )
+
+    etudiant = relationship("Etudiant", back_populates="predictions")
 
     __table_args__ = (
         CheckConstraint(

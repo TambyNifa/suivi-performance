@@ -2,8 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db
+from app.api.dependencies import get_current_user, get_db, require_roles
 from app.models.evaluation import Evaluation
+from app.models.etudiant import Etudiant
+from app.models.inscription import Inscription
+from app.models.matiere import Matiere
 from app.models.note import Note
 from app.models.utilisateur import Utilisateur
 from app.schemas.note import (
@@ -14,7 +17,8 @@ from app.schemas.note import (
 
 router = APIRouter(
     prefix="/notes",
-    tags=["Gestion des notes"]
+    tags=["Gestion des notes"],
+    dependencies=[Depends(require_roles("ADMIN", "SCOLARITE"))],
 )
 
 
@@ -32,22 +36,22 @@ def verifier_evaluation_existante(db: Session, evaluation_id: int):
     return evaluation
 
 
-def verifier_utilisateur_existant(
+def verifier_etudiant_existant(
     db: Session,
-    utilisateur_id: int,
+    etudiant_id: int,
     message: str
 ):
-    utilisateur = db.query(Utilisateur).filter(
-        Utilisateur.id_utilisateur == utilisateur_id
+    etudiant = db.query(Etudiant).filter(
+        Etudiant.id_etudiant == etudiant_id
     ).first()
 
-    if utilisateur is None:
+    if etudiant is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=message
         )
 
-    return utilisateur
+    return etudiant
 
 
 def verifier_note_existante(db: Session, note_id: int):
@@ -93,6 +97,41 @@ def verifier_note_maximale(note_obtenue, note_maximale):
         )
 
 
+def verifier_inscription_admissible(
+    db: Session,
+    etudiant_id: int,
+    evaluation: Evaluation,
+):
+    matiere = db.query(Matiere).filter(
+        Matiere.id_matiere == evaluation.id_matiere
+    ).first()
+    if matiere is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La matière associée à l'évaluation n'existe pas.",
+        )
+
+    inscription = (
+        db.query(Inscription)
+        .filter(
+            Inscription.id_etudiant == etudiant_id,
+            Inscription.id_parcours == matiere.id_parcours,
+            Inscription.niveau == matiere.niveau,
+            Inscription.statut.in_(("EN_COURS", "VALIDEE")),
+        )
+        .with_for_update()
+        .first()
+    )
+    if inscription is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "L'étudiant doit avoir une inscription EN_COURS ou VALIDEE "
+                "dans le parcours et le niveau de la matière."
+            ),
+        )
+
+
 @router.post(
     "/",
     response_model=NoteResponse,
@@ -100,6 +139,7 @@ def verifier_note_maximale(note_obtenue, note_maximale):
 )
 def creer_note(
     note_data: NoteCreate,
+    utilisateur_connecte: Utilisateur = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     evaluation = verifier_evaluation_existante(
@@ -107,15 +147,15 @@ def creer_note(
         note_data.id_evaluation
     )
 
-    verifier_utilisateur_existant(
+    verifier_etudiant_existant(
         db,
         note_data.id_etudiant,
         "L'étudiant indiqué n'existe pas."
     )
-    verifier_utilisateur_existant(
+    verifier_inscription_admissible(
         db,
-        note_data.id_saisie_par,
-        "L'utilisateur indiqué n'existe pas."
+        note_data.id_etudiant,
+        evaluation,
     )
 
     verifier_doublon(
@@ -132,7 +172,7 @@ def creer_note(
         id_evaluation=note_data.id_evaluation,
         id_etudiant=note_data.id_etudiant,
         note_obtenue=note_data.note_obtenue,
-        id_saisie_par=note_data.id_saisie_par
+        id_saisie_par=utilisateur_connecte.id_utilisateur
     )
 
     db.add(nouvelle_note)
@@ -205,6 +245,21 @@ def modifier_note(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="L'évaluation associée à cette note n'existe pas."
             )
+
+        etudiant = db.query(Etudiant).filter(
+            Etudiant.id_etudiant == note.id_etudiant
+        ).first()
+        if etudiant is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="L'étudiant associé à cette note n'est plus valide.",
+            )
+
+        verifier_inscription_admissible(
+            db,
+            note.id_etudiant,
+            evaluation,
+        )
 
         verifier_note_maximale(
             note_obtenue,

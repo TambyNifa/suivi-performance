@@ -1,8 +1,11 @@
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
+from app.api.dependencies import require_roles
 from app.models.evaluation import Evaluation
 from app.models.matiere import Matiere
 from app.models.note import Note
@@ -14,7 +17,8 @@ from app.schemas.evaluation import (
 
 router = APIRouter(
     prefix="/evaluations",
-    tags=["Gestion des évaluations"]
+    tags=["Gestion des évaluations"],
+    dependencies=[Depends(require_roles("ADMIN", "SCOLARITE"))],
 )
 
 CHAMPS_OBLIGATOIRES = (
@@ -38,6 +42,21 @@ def verifier_matiere_existante(db: Session, matiere_id: int):
         )
 
     return matiere
+
+
+def total_ponderations(
+    db: Session,
+    matiere_id: int,
+    evaluation_id_exclue: int | None = None,
+) -> Decimal:
+    requete = db.query(Evaluation.ponderation).filter(
+        Evaluation.id_matiere == matiere_id
+    )
+    if evaluation_id_exclue is not None:
+        requete = requete.filter(
+            Evaluation.id_evaluation != evaluation_id_exclue
+        )
+    return sum((ligne[0] for ligne in requete.all()), Decimal("0"))
 
 
 def verifier_evaluation_existante(db: Session, evaluation_id: int):
@@ -72,7 +91,24 @@ def creer_evaluation(
     evaluation_data: EvaluationCreate,
     db: Session = Depends(get_db)
 ):
-    verifier_matiere_existante(db, evaluation_data.id_matiere)
+    matiere = db.query(Matiere).filter(
+        Matiere.id_matiere == evaluation_data.id_matiere
+    ).with_for_update().first()
+    if matiere is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La matière indiquée n'existe pas."
+        )
+
+    ponderation_existante = total_ponderations(db, matiere.id_matiere)
+    if ponderation_existante + evaluation_data.ponderation > Decimal("100"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                "La somme des pondérations des évaluations de cette matière "
+                "et de ce semestre ne peut pas dépasser 100 %."
+            ),
+        )
 
     nouvelle_evaluation = Evaluation(
         id_matiere=evaluation_data.id_matiere,
@@ -149,6 +185,36 @@ def modifier_evaluation(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Des notes existantes dépassent la nouvelle note maximale."
+            )
+
+    if "ponderation" in modifications:
+        matiere = db.query(Matiere).filter(
+            Matiere.id_matiere == evaluation.id_matiere
+        ).with_for_update().first()
+        if matiere is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="La matière associée à cette évaluation n'existe pas."
+            )
+
+        autres_ponderations = total_ponderations(
+            db,
+            matiere.id_matiere,
+            evaluation_id_exclue=evaluation_id,
+        )
+        total_demande = autres_ponderations + modifications["ponderation"]
+        total_actuel = autres_ponderations + evaluation.ponderation
+        reduction_d_un_plan_invalide = (
+            total_actuel > Decimal("100")
+            and total_demande < total_actuel
+        )
+        if total_demande > Decimal("100") and not reduction_d_un_plan_invalide:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=(
+                    "La somme des pondérations des évaluations de cette matière "
+                    "et de ce semestre ne peut pas dépasser 100 %."
+                ),
             )
 
     for champ, valeur in modifications.items():

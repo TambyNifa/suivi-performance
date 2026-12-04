@@ -4,7 +4,7 @@ import {
   creerInscription,
   listerInscriptions,
   listerParcours,
-  listerUtilisateurs,
+  listerEtudiants,
   modifierInscription,
   supprimerInscription,
 } from "../services/api";
@@ -21,7 +21,7 @@ const statuts = ["EN_COURS", "VALIDEE", "ABANDONNEE"].map((valeur) => ({
 
 export default function Inscriptions() {
   const parcours = useListe(listerParcours);
-  const utilisateurs = useListe(listerUtilisateurs);
+  const utilisateurs = useListe(listerEtudiants);
 
   const optionsParcours = parcours.donnees.map((item) => ({
     value: item.id_parcours,
@@ -29,8 +29,11 @@ export default function Inscriptions() {
   }));
 
   const optionsUtilisateurs = utilisateurs.donnees.map((item) => ({
-    value: item.id_utilisateur,
-    label: `${`${item.prenom || ""} ${item.nom || ""}`.trim() || `Utilisateur #${item.id_utilisateur}`} (${item.role})`,
+    value: item.id_etudiant,
+    label: [
+      `${item.prenom || ""} ${item.nom || ""}`.trim() || `Étudiant #${item.id_etudiant}`,
+      item.matricule ? `Matricule ${item.matricule}` : "Sans matricule",
+    ].join(" — "),
   }));
 
   const colonnes = [

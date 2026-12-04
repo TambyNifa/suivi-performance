@@ -1,0 +1,8 @@
+BEGIN;
+
+ALTER TABLE etudiants
+    DROP COLUMN IF EXISTS telephone,
+    DROP COLUMN IF EXISTS sexe,
+    DROP COLUMN IF EXISTS adresse;
+
+COMMIT;

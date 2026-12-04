@@ -39,3 +39,25 @@ class ResultatAcademiqueUpdate(BaseModel):
     decision: str | None = Field(
         default=None, min_length=2, max_length=30
     )
+
+
+class MatiereCalculResponse(BaseModel):
+    id_matiere: int
+    code_matiere: str
+    nom_matiere: str
+    coefficient: Decimal
+    moyenne: Decimal | None
+    somme_ponderations: Decimal
+    evaluations_notees: int
+    evaluations_totales: int
+    definitive: bool
+    motifs: list[str]
+
+
+class ResultatSemestrielCalculResponse(BaseModel):
+    id_inscription: int
+    semestre: Literal["S1", "S2"]
+    statut: Literal["PROVISOIRE", "DEFINITIF"]
+    moyenne_semestre: Decimal | None
+    matieres: list[MatiereCalculResponse]
+    motifs: list[str]

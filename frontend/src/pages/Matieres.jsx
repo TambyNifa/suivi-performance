@@ -15,6 +15,16 @@ const niveaux = ["L1", "L2", "L3", "M1", "M2"].map((valeur) => ({
 
 const semestres = ["S1", "S2"].map((valeur) => ({ value: valeur, label: valeur }));
 
+function correspondAuxFiltres(matiere, valeurs) {
+  const niveau = valeurs.niveau || "";
+  const idParcours = valeurs.id_parcours || "";
+
+  return (
+    (!niveau || matiere.niveau === niveau) &&
+    (!idParcours || String(matiere.id_parcours) === idParcours)
+  );
+}
+
 export default function Matieres() {
   const parcours = useListe(listerParcours);
 
@@ -22,6 +32,21 @@ export default function Matieres() {
     value: item.id_parcours,
     label: item.nom_parcours,
   }));
+
+  const filtres = [
+    {
+      cle: "niveau",
+      libelle: "Niveau",
+      tousLibelle: "Tous les niveaux",
+      options: niveaux,
+    },
+    {
+      cle: "id_parcours",
+      libelle: "Parcours",
+      tousLibelle: "Tous les parcours",
+      options: optionsParcours,
+    },
+  ];
 
   const colonnes = [
     { cle: "code_matiere", libelle: "Code" },
@@ -84,6 +109,8 @@ export default function Matieres() {
       colonnes={colonnes}
       champs={champs}
       searchKeys={["code_matiere", "nom_matiere", "niveau", "semestre"]}
+      filtres={filtres}
+      correspondAuxFiltres={correspondAuxFiltres}
       api={{
         lister: listerMatieres,
         creer: creerMatiere,

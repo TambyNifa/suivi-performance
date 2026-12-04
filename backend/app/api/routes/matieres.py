@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
+from app.api.dependencies import require_roles
 from app.models.matiere import Matiere
 from app.models.parcours import Parcours
 from app.schemas.matiere import (
@@ -13,7 +14,8 @@ from app.schemas.matiere import (
 
 router = APIRouter(
     prefix="/matieres",
-    tags=["Gestion des matières"]
+    tags=["Gestion des matières"],
+    dependencies=[Depends(require_roles("ADMIN", "SCOLARITE"))],
 )
 
 CHAMPS_OBLIGATOIRES = (

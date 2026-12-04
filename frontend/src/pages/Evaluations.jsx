@@ -84,7 +84,7 @@ export default function Evaluations() {
   return (
     <CrudPage
       titre="Évaluations"
-      description="Planifiez les contrôles, devoirs et examens par matière."
+      description="Le cumul des pondérations d'une matière ne dépasse pas 100 %. Un total inférieur à 100 % reste provisoire."
       icone="evaluations"
       idCle="id_evaluation"
       colonnes={colonnes}

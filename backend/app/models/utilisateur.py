@@ -40,12 +40,6 @@ class Utilisateur(Base):
         nullable=False
     )
 
-    matricule = Column(
-        String(30),
-        unique=True,
-        nullable=True
-    )
-
     date_naissance = Column(Date, nullable=True)
 
     telephone = Column(String(20), nullable=True)
@@ -60,7 +54,7 @@ class Utilisateur(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "role IN ('ADMIN', 'SCOLARITE', 'ETUDIANT')",
+            "role IN ('ADMIN', 'SCOLARITE')",
             name="check_role_utilisateur"
         ),
     )

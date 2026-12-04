@@ -4,6 +4,7 @@ from sqlalchemy import (
     DateTime, UniqueConstraint, CheckConstraint
 )
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 from app.db.database import Base
 
 
@@ -20,7 +21,7 @@ class Note(Base):
 
     id_etudiant = Column(
         Integer,
-        ForeignKey("utilisateurs.id_utilisateur"),
+        ForeignKey("etudiants.id_etudiant"),
         nullable=False
     )
 
@@ -37,6 +38,8 @@ class Note(Base):
         server_default=func.now(),
         nullable=False
     )
+
+    etudiant = relationship("Etudiant", back_populates="notes")
 
     __table_args__ = (
         UniqueConstraint(

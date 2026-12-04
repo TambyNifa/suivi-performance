@@ -1,6 +1,9 @@
 import Icon from "./Icon";
 
-export default function Navbar({ titre, onMenu, recherche, onRecherche }) {
+export default function Navbar({ titre, onMenu, recherche, onRecherche, utilisateur, onDeconnexion }) {
+  const nom = `${utilisateur?.prenom || ""} ${utilisateur?.nom || ""}`.trim();
+  const initiales = `${utilisateur?.prenom?.[0] || ""}${utilisateur?.nom?.[0] || ""}` || "U";
+
   return (
     <header className="navbar">
       <div className="navbar__left">
@@ -8,13 +11,15 @@ export default function Navbar({ titre, onMenu, recherche, onRecherche }) {
           <Icon name="menu" size={22} />
         </button>
         <div>
-          <p className="navbar__eyebrow"> Espace administration </p>
+          <p className="navbar__eyebrow">
+            {utilisateur?.role === "ETUDIANT" ? "Espace étudiant" : "Espace de gestion"}
+          </p>
           <h1 className="navbar__title">{titre}</h1>
         </div>
       </div>
 
       <div className="navbar__right">
-        <label className="navbar__search">
+        {utilisateur?.role !== "ETUDIANT" && <label className="navbar__search">
           <Icon name="search" size={18} />
           <input
             type="search"
@@ -24,7 +29,7 @@ export default function Navbar({ titre, onMenu, recherche, onRecherche }) {
             aria-label="Recherche globale"
           />
           <kbd>Ctrl K</kbd>
-        </label>
+        </label>}
 
         <button className="navbar__icon-button" aria-label="Notifications">
           <Icon name="bell" size={20} />
@@ -32,13 +37,15 @@ export default function Navbar({ titre, onMenu, recherche, onRecherche }) {
         </button>
 
         <div className="navbar__profile">
-          <div className="navbar__avatar"> SC </div>
+          <div className="navbar__avatar">{initiales.toUpperCase()}</div>
           <div className="navbar__profile-text">
-            <strong> Service scolarité </strong>
-            <span> Administrateur </span>
+            <strong>{nom || utilisateur?.email}</strong>
+            <span>{utilisateur?.role}</span>
           </div>
-          <Icon name="chevron" size={16} className="navbar__chevron" />
         </div>
+        <button className="button button--ghost" type="button" onClick={onDeconnexion}>
+          Déconnexion
+        </button>
       </div>
     </header>
   );

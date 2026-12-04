@@ -26,6 +26,14 @@ class Matiere(Base):
 
     __table_args__ = (
         CheckConstraint(
+            "niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')",
+            name="check_matiere_niveau",
+        ),
+        CheckConstraint(
+            "semestre IN ('S1', 'S2')",
+            name="check_matiere_semestre",
+        ),
+        CheckConstraint(
             "coefficient > 0",
             name="check_coefficient_positif"
         ),

@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
+from app.api.dependencies import require_roles
 from app.models.mention import Mention
 from app.models.parcours import Parcours
 from app.schemas.parcours import (
@@ -13,7 +14,8 @@ from app.schemas.parcours import (
 
 router = APIRouter(
     prefix="/parcours",
-    tags=["Gestion des parcours"]
+    tags=["Gestion des parcours"],
+    dependencies=[Depends(require_roles("ADMIN", "SCOLARITE"))],
 )
 
 

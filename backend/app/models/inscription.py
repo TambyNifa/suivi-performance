@@ -1,6 +1,12 @@
 
 from sqlalchemy import (
-    Column, Integer, String, Date, ForeignKey, UniqueConstraint
+    CheckConstraint,
+    Column,
+    Date,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -14,7 +20,7 @@ class Inscription(Base):
 
     id_etudiant = Column(
         Integer,
-        ForeignKey("utilisateurs.id_utilisateur"),
+        ForeignKey("etudiants.id_etudiant"),
         nullable=False
     )
 
@@ -30,6 +36,7 @@ class Inscription(Base):
     date_inscription = Column(Date, nullable=False)
 
     parcours = relationship("Parcours", back_populates="inscriptions")
+    etudiant = relationship("Etudiant", back_populates="inscriptions")
 
     __table_args__ = (
         UniqueConstraint(
@@ -37,5 +44,9 @@ class Inscription(Base):
             "id_parcours",
             "annee_universitaire",
             name="uq_inscription_etudiant_parcours_annee"
+        ),
+        CheckConstraint(
+            "niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')",
+            name="check_inscription_niveau",
         ),
     )
