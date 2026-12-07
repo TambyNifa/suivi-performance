@@ -431,6 +431,16 @@ export async function listerPredictions() {
     return traiterReponse(response);
 }
 
+export async function creerPrediction(donnees) {
+    const response = await fetchApi(`${API_URL}/predictions/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donnees),
+    });
+
+    return traiterReponse(response);
+}
+
 export async function calculerResultatSemestriel(inscriptionId, semestre) {
     const response = await fetchApi(
         `${API_URL}/resultats-academiques/inscriptions/${inscriptionId}/semestres/${semestre}/calcul`,

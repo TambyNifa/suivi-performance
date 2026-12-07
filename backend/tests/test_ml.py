@@ -4,6 +4,7 @@ from app.ml.data_preparation import (
     DatasetPreconditionError,
     FEATURE_COLUMNS,
     build_dataset_from_records,
+    build_prediction_features_from_records,
 )
 from app.ml.evaluate import _split_by_time_and_student, evaluate_candidates
 from app.ml.predict import niveau_risque
@@ -58,6 +59,39 @@ class DatasetPreparationTests(unittest.TestCase):
                 [_result("2024-2025", "S1", 12, 30, "ADMIS", 1)],
                 success_decisions=None,
                 failure_decisions=None,
+            )
+
+    def test_prediction_features_use_only_results_before_target_period(self):
+        features = build_prediction_features_from_records(
+            [
+                _result("2024-2025", "S1", 15, 30, "ADMIS", 1),
+                _result("2024-2025", "S2", 8, 12, "AJOURNE", 1),
+                _result("2025-2026", "S2", 18, 30, "ADMIS", 2),
+            ],
+            academic_year="2025-2026",
+            target_semester="S1",
+            target_level="L2",
+            success_decisions=["ADMIS"],
+            failure_decisions=["AJOURNE"],
+        )
+
+        self.assertEqual(features["historique_nombre_resultats"], 2)
+        self.assertEqual(features["historique_moyenne"], 11.5)
+        self.assertEqual(features["historique_derniere_moyenne"], 8)
+        self.assertEqual(features["historique_evolution_moyenne"], -7)
+        self.assertEqual(features["historique_taux_reussite"], 0.5)
+        self.assertEqual(features["niveau"], "L2")
+        self.assertEqual(features["semestre"], "S1")
+
+    def test_prediction_requires_a_previous_definitive_result(self):
+        with self.assertRaisesRegex(DatasetPreconditionError, "Aucun résultat"):
+            build_prediction_features_from_records(
+                [_result("2025-2026", "S2", 12, 30, "ADMIS", 1)],
+                academic_year="2025-2026",
+                target_semester="S2",
+                target_level="L1",
+                success_decisions=["ADMIS"],
+                failure_decisions=["AJOURNE"],
             )
 
 

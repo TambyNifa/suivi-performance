@@ -56,6 +56,35 @@ def _period_order(academic_year: str, semester: str) -> int:
     return int(match.group(1)) * 2 + (semester == "S2")
 
 
+def _features_from_history(
+    history: list[dict],
+    niveau: str,
+    semestre: str,
+    success_decisions: set[str],
+) -> dict:
+    previous_means = [float(item["moyenne_semestre"]) for item in history]
+    previous_credits = [int(item["credits_obtenus"]) for item in history]
+    previous_successes = [
+        item["decision_normalisee"] in success_decisions for item in history
+    ]
+
+    return {
+        "niveau": niveau,
+        "semestre": semestre,
+        "historique_nombre_resultats": len(history),
+        "historique_moyenne": sum(previous_means) / len(history),
+        "historique_derniere_moyenne": previous_means[-1],
+        "historique_evolution_moyenne": (
+            previous_means[-1] - previous_means[-2]
+            if len(previous_means) > 1
+            else 0.0
+        ),
+        "historique_credits": sum(previous_credits),
+        "historique_credits_derniers": previous_credits[-1],
+        "historique_taux_reussite": sum(previous_successes) / len(history),
+    }
+
+
 def build_dataset_from_records(
     records: Iterable[dict],
     success_decisions: Iterable[str] | None,
@@ -111,33 +140,17 @@ def build_dataset_from_records(
 
         history = histories[history_key]
         if history:
-            previous_means = [float(item["moyenne_semestre"]) for item in history]
-            previous_credits = [int(item["credits_obtenus"]) for item in history]
-            previous_successes = [
-                item["decision_normalisee"] in success for item in history
-            ]
-            samples.append(
+            sample = _features_from_history(
+                history, row["niveau"], row["semestre"], success
+            )
+            sample.update(
                 {
-                    "niveau": row["niveau"],
-                    "semestre": row["semestre"],
-                    "historique_nombre_resultats": len(history),
-                    "historique_moyenne": sum(previous_means) / len(previous_means),
-                    "historique_derniere_moyenne": previous_means[-1],
-                    "historique_evolution_moyenne": (
-                        previous_means[-1] - previous_means[-2]
-                        if len(previous_means) > 1
-                        else 0.0
-                    ),
-                    "historique_credits": sum(previous_credits),
-                    "historique_credits_derniers": previous_credits[-1],
-                    "historique_taux_reussite": (
-                        sum(previous_successes) / len(previous_successes)
-                    ),
                     "id_etudiant": row["id_etudiant"],
                     "periode_ordre": row["periode_ordre"],
                     "cible_reussite": int(row["decision_normalisee"] in success),
                 }
             )
+            samples.append(sample)
         history.append(row)
 
     if not samples:
@@ -146,6 +159,96 @@ def build_dataset_from_records(
             "de construire des variables historiques."
         )
     return pd.DataFrame(samples, columns=(*FEATURE_COLUMNS, *METADATA_COLUMNS, "cible_reussite"))
+
+
+def build_prediction_features_from_records(
+    records: Iterable[dict],
+    academic_year: str,
+    target_semester: str,
+    target_level: str,
+    success_decisions: Iterable[str] | None,
+    failure_decisions: Iterable[str] | None,
+) -> dict:
+    success, failure = _decision_sets(success_decisions, failure_decisions)
+    target_order = _period_order(academic_year, target_semester)
+    history = []
+    seen_periods = set()
+
+    for row in records:
+        period_order = _period_order(
+            row["annee_universitaire"], row["semestre"]
+        )
+        if period_order >= target_order:
+            continue
+
+        period_key = period_order
+        if period_key in seen_periods:
+            raise DatasetPreconditionError(
+                "Plusieurs résultats existent pour le même étudiant, parcours "
+                "et semestre académique ; la période doit être clarifiée."
+            )
+        seen_periods.add(period_key)
+
+        decision = (row.get("decision") or "").strip().upper()
+        if decision not in success | failure:
+            raise DatasetPreconditionError(
+                f"Décision absente ou non configurée : {row.get('decision')!r}. "
+                "Aucune décision n'est devinée."
+            )
+        if row.get("moyenne_semestre") is None or row.get("credits_obtenus") is None:
+            raise DatasetPreconditionError(
+                "Un résultat définitif ne contient pas sa moyenne ou ses crédits."
+            )
+
+        history.append(
+            {
+                **row,
+                "decision_normalisee": decision,
+                "periode_ordre": period_order,
+            }
+        )
+
+    if not history:
+        raise DatasetPreconditionError(
+            "Aucun résultat définitif antérieur ne permet de calculer une prédiction."
+        )
+
+    history.sort(key=lambda item: item["periode_ordre"])
+    return _features_from_history(history, target_level, target_semester, success)
+
+
+def build_prediction_features(
+    db: Session,
+    student_id: int,
+    track_id: int,
+    academic_year: str,
+    target_semester: str,
+    target_level: str,
+    success_decisions: Iterable[str] | None,
+    failure_decisions: Iterable[str] | None,
+) -> dict:
+    records = db.execute(
+        text(
+            """
+            SELECT i.annee_universitaire, r.semestre,
+                   r.moyenne_semestre, r.credits_obtenus, r.decision
+            FROM resultats_academiques AS r
+            JOIN inscriptions AS i ON i.id_inscription = r.id_inscription
+            WHERE i.id_etudiant = :student_id
+              AND i.id_parcours = :track_id
+            """
+        ),
+        {"student_id": student_id, "track_id": track_id},
+    ).mappings()
+
+    return build_prediction_features_from_records(
+        records,
+        academic_year,
+        target_semester,
+        target_level,
+        success_decisions,
+        failure_decisions,
+    )
 
 
 def build_dataset(

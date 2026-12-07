@@ -46,3 +46,27 @@ Les probabilités sont calibrées par sigmoid avec validation croisée groupée
 par étudiant. Si le nombre d'étudiants ou la répartition des classes ne permet
 pas cette calibration, l'entraînement s'arrête sans sauvegarder de modèle.
 Le Brier Score est aussi rapporté pour juger la qualité probabiliste.
+
+## Utilisation dans l'application
+
+L'API de prédiction utilise par défaut `app/ml/artifacts/1.0.0.joblib`
+(métadonnées dans `1.0.0.json`). Pour utiliser une autre version, définir
+`PREDICTION_MODEL_PATH` vers le fichier `.joblib` du modèle et redémarrer
+l'API. Les métadonnées doivent avoir été générées par ce script : elles
+contiennent les décisions confirmées nécessaires au calcul de l'historique.
+
+Après démarrage du backend, un utilisateur ADMIN ou SCOLARITE peut ouvrir
+**Analyse > Prédictions**, choisir une inscription active et un semestre sans
+résultat définitif, puis lancer la prédiction. L'étudiant doit avoir au moins
+un résultat définitif antérieur dans le même parcours. Les prédictions sont
+enregistrées dans `predictions`; la probabilité affichée est celle de l'échec.
+Un modèle absent ou des données historiques insuffisantes provoquent un
+message explicite, pas une prédiction de remplacement.
+
+Avant le premier entraînement, confirmer avec l'établissement les valeurs
+exactes de `resultats_academiques.decision` qui signifient réussite et échec.
+Ne pas utiliser les valeurs d'exemple ci-dessus sans cette validation. Puis
+lancer l'entraînement avec les décisions réelles et des seuils de risque
+approuvés, et configurer le chemin du modèle créé avec
+`PREDICTION_MODEL_PATH`. Ce module fournit une aide au suivi ; il ne prend
+aucune décision académique.

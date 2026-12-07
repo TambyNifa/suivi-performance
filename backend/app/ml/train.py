@@ -84,6 +84,8 @@ def main():
         "version": args.version,
         "date_entrainement": datetime.now(timezone.utc).isoformat(),
         "variables": list(FEATURE_COLUMNS),
+        "decisions_reussite": sorted(successes),
+        "decisions_echec": sorted(failures),
         "metriques": report,
         "evaluation_fiable": True,
         "calibration": "Sigmoid, validation croisée groupée par étudiant.",

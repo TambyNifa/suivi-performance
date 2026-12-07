@@ -9,6 +9,8 @@ import {
   listerParcours,
 } from "../services/api";
 
+const niveaux = ["L1", "L2", "L3", "M1", "M2"];
+
 const colonnesMatieres = [
   { cle: "code_matiere", libelle: "Code" },
   { cle: "nom_matiere", libelle: "Matière" },
@@ -44,28 +46,44 @@ export default function Resultats() {
   const inscriptions = useListe(listerInscriptions);
   const etudiants = useListe(listerEtudiants);
   const parcours = useListe(listerParcours);
+  const [idParcours, setIdParcours] = useState("");
+  const [niveau, setNiveau] = useState("");
   const [inscriptionId, setInscriptionId] = useState("");
   const [semestre, setSemestre] = useState("S1");
   const [calcul, setCalcul] = useState(null);
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(false);
 
-  const optionsInscription = inscriptions.donnees.map((inscription) => {
-    const etudiant = etudiants.donnees.find(
-      (item) => item.id_etudiant === inscription.id_etudiant,
-    );
-    const nom = etudiant
-      ? `${etudiant.prenom} ${etudiant.nom}${etudiant.matricule ? ` (${etudiant.matricule})` : ""}`
-      : `Étudiant #${inscription.id_etudiant}`;
-    const nomParcours =
-      parcours.donnees.find((item) => item.id_parcours === inscription.id_parcours)
-        ?.nom_parcours || `Parcours #${inscription.id_parcours}`;
+  const niveauxDisponibles = niveaux.filter((item) =>
+    inscriptions.donnees.some(
+      (inscription) =>
+        String(inscription.id_parcours) === idParcours &&
+        inscription.niveau === item,
+    ),
+  );
 
-    return {
-      value: inscription.id_inscription,
-      label: `${nom} — ${nomParcours} — ${inscription.niveau} — ${inscription.annee_universitaire}`,
-    };
-  });
+  const optionsInscription = inscriptions.donnees
+    .filter(
+      (inscription) =>
+        String(inscription.id_parcours) === idParcours &&
+        inscription.niveau === niveau,
+    )
+    .map((inscription) => {
+      const etudiant = etudiants.donnees.find(
+        (item) => item.id_etudiant === inscription.id_etudiant,
+      );
+      const nom = etudiant
+        ? `${etudiant.prenom} ${etudiant.nom}${etudiant.matricule ? ` (${etudiant.matricule})` : ""}`
+        : `Étudiant #${inscription.id_etudiant}`;
+      const nomParcours =
+        parcours.donnees.find((item) => item.id_parcours === inscription.id_parcours)
+          ?.nom_parcours || `Parcours #${inscription.id_parcours}`;
+
+      return {
+        value: inscription.id_inscription,
+        label: `${nom} — ${nomParcours} — ${inscription.niveau} — ${inscription.annee_universitaire}`,
+      };
+    });
 
   async function lancerCalcul(event) {
     event.preventDefault();
@@ -107,11 +125,57 @@ export default function Resultats() {
 
       <section className="panel student-profile">
         <form className="form-grid" onSubmit={lancerCalcul}>
+          <label className="form-field">
+            <span>Parcours</span>
+            <select
+              value={idParcours}
+              onChange={(event) => {
+                setIdParcours(event.target.value);
+                setNiveau("");
+                setInscriptionId("");
+                setCalcul(null);
+                setErreur("");
+              }}
+              disabled={chargement || Boolean(erreurChargement)}
+            >
+              <option value="">Sélectionner un parcours...</option>
+              {parcours.donnees.map((item) => (
+                <option key={item.id_parcours} value={item.id_parcours}>
+                  {item.nom_parcours}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="form-field">
+            <span>Niveau</span>
+            <select
+              value={niveau}
+              onChange={(event) => {
+                setNiveau(event.target.value);
+                setInscriptionId("");
+                setCalcul(null);
+                setErreur("");
+              }}
+              disabled={!idParcours || chargement || Boolean(erreurChargement)}
+            >
+              <option value="">Sélectionner un niveau...</option>
+              {niveauxDisponibles.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+
           <label className="form-field form-field--large">
             <span>Inscription</span>
             <select
               value={inscriptionId}
-              onChange={(event) => setInscriptionId(event.target.value)}
+              onChange={(event) => {
+                setInscriptionId(event.target.value);
+                setCalcul(null);
+                setErreur("");
+              }}
+              disabled={!niveau || chargement || Boolean(erreurChargement)}
               required
             >
               <option value="">Sélectionner une inscription...</option>
@@ -123,7 +187,11 @@ export default function Resultats() {
 
           <label className="form-field">
             <span>Semestre</span>
-            <select value={semestre} onChange={(event) => setSemestre(event.target.value)}>
+            <select
+              value={semestre}
+              onChange={(event) => setSemestre(event.target.value)}
+              disabled={chargement}
+            >
               <option value="S1">S1</option>
               <option value="S2">S2</option>
             </select>
@@ -131,7 +199,10 @@ export default function Resultats() {
 
           <div className="form-field">
             <span>&nbsp;</span>
-            <button className="button button--primary" disabled={chargement || Boolean(erreurChargement)}>
+            <button
+              className="button button--primary"
+              disabled={!inscriptionId || chargement || Boolean(erreurChargement)}
+            >
               {chargement ? "Calcul..." : "Calculer l'aperçu"}
             </button>
           </div>

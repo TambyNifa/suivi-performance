@@ -30,6 +30,7 @@ from app.api.routes.evaluations import router as evaluations_router
 from app.api.routes.notes import router as notes_router
 from app.api.routes.resultats import router as resultats_router
 from app.api.routes.etudiants import router as etudiants_router
+from app.api.routes.predictions import router as predictions_router
 
 
 app = FastAPI(
@@ -128,6 +129,11 @@ app.include_router(
 
 app.include_router(
     resultats_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    predictions_router,
     prefix="/api/v1"
 )
 

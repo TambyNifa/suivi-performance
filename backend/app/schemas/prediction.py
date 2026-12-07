@@ -6,6 +6,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class PredictionRequest(BaseModel):
+    id_inscription: int = Field(gt=0)
+    semestre_cible: Literal["S1", "S2"]
+
+
 class PredictionCreate(BaseModel):
     id_etudiant: int = Field(gt=0)
     id_inscription: int = Field(gt=0)
