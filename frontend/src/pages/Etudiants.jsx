@@ -2,9 +2,106 @@ import CrudPage from "../components/CrudPage";
 import {
   creerEtudiant,
   listerEtudiants,
+  listerInscriptions,
+  listerParcours,
   modifierEtudiant,
   supprimerEtudiant,
 } from "../services/api";
+
+async function listerEtudiantsAvecInscriptionsActives() {
+  const [etudiants, inscriptions, parcours] = await Promise.all([
+    listerEtudiants(),
+    listerInscriptions(),
+    listerParcours(),
+  ]);
+  const nomsParcours = new Map(
+    parcours.map((item) => [item.id_parcours, item.nom_parcours]),
+  );
+  const inscriptionsParEtudiant = new Map();
+
+  inscriptions
+    .filter((inscription) => inscription.statut === "EN_COURS")
+    .forEach((inscription) => {
+      const inscriptionsActives =
+        inscriptionsParEtudiant.get(inscription.id_etudiant) || [];
+      inscriptionsActives.push({
+        id_parcours: inscription.id_parcours,
+        nom_parcours:
+          nomsParcours.get(inscription.id_parcours) ||
+          `Parcours #${inscription.id_parcours}`,
+        niveau: inscription.niveau,
+      });
+      inscriptionsParEtudiant.set(
+        inscription.id_etudiant,
+        inscriptionsActives,
+      );
+    });
+
+  return etudiants.map((etudiant) => ({
+    ...etudiant,
+    inscriptions_actives:
+      inscriptionsParEtudiant.get(etudiant.id_etudiant) || [],
+  }));
+}
+
+function optionsNiveaux(etudiants) {
+  const niveaux = new Set(
+    etudiants.flatMap((etudiant) =>
+      etudiant.inscriptions_actives.map((inscription) => inscription.niveau),
+    ),
+  );
+
+  return ["L1", "L2", "L3", "M1", "M2"]
+    .filter((niveau) => niveaux.has(niveau))
+    .map((niveau) => ({ value: niveau, label: niveau }));
+}
+
+function optionsParcours(etudiants) {
+  const parcours = new Map();
+
+  etudiants.forEach((etudiant) => {
+    etudiant.inscriptions_actives.forEach((inscription) => {
+      parcours.set(
+        inscription.id_parcours,
+        inscription.nom_parcours,
+      );
+    });
+  });
+
+  return [...parcours.entries()]
+    .sort((a, b) => a[1].localeCompare(b[1], "fr"))
+    .map(([id, nom]) => ({ value: id, label: nom }));
+}
+
+const filtres = [
+  {
+    cle: "niveau",
+    libelle: "Niveau",
+    tousLibelle: "Tous les niveaux",
+    options: optionsNiveaux,
+  },
+  {
+    cle: "id_parcours",
+    libelle: "Parcours",
+    tousLibelle: "Tous les parcours",
+    options: optionsParcours,
+  },
+];
+
+function correspondAuxFiltres(etudiant, valeurs) {
+  const niveau = valeurs.niveau || "";
+  const idParcours = valeurs.id_parcours || "";
+
+  if (!niveau && !idParcours) {
+    return true;
+  }
+
+  return etudiant.inscriptions_actives.some(
+    (inscription) =>
+      (!niveau || inscription.niveau === niveau) &&
+      (!idParcours || String(inscription.id_parcours) === idParcours),
+  );
+}
 
 const colonnes = [
   { cle: "id_etudiant", libelle: "ID" },
@@ -43,14 +140,16 @@ export default function Etudiants() {
   return (
     <CrudPage
       titre="Étudiants"
-      description="Gérez les étudiants sans créer de compte utilisateur."
+      description="Gérez les étudiants sans créer de compte utilisateur. Les filtres s’appuient sur les inscriptions en cours."
       icone="utilisateurs"
       idCle="id_etudiant"
       colonnes={colonnes}
+      filtres={filtres}
+      correspondAuxFiltres={correspondAuxFiltres}
       champs={champs}
       searchKeys={["nom", "prenom", "matricule", "telephone", "adresse"]}
       api={{
-        lister: listerEtudiants,
+        lister: listerEtudiantsAvecInscriptionsActives,
         creer: creerEtudiant,
         modifier: modifierEtudiant,
         supprimer: supprimerEtudiant,

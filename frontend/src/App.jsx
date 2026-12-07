@@ -123,6 +123,19 @@ export default function App() {
     window.history.replaceState(null, "", "#/connexion");
   }
 
+  const pageCourante = utilisateur ? obtenirPage(pageActive, utilisateur.role) : null;
+
+  useEffect(() => {
+    if (chargementSession) return;
+    if (!utilisateur) {
+      document.title = "Connexion | ENI — École Nationale d'Informatique";
+      return;
+    }
+    if (pageCourante?.label) {
+      document.title = `${pageCourante.label} | ENI — Suivi académique`;
+    }
+  }, [chargementSession, utilisateur, pageCourante?.label]);
+
   if (chargementSession) {
     return <main className="auth-loading" role="status">Vérification de la session...</main>;
   }
@@ -131,11 +144,15 @@ export default function App() {
     return <Connexion onConnexion={gererConnexion} messageSession={messageSession} />;
   }
 
-  const page = obtenirPage(pageActive, utilisateur.role);
+  const page = pageCourante;
   const Composant = pages[page.id];
 
   return (
     <div className="app">
+      <a href="#contenu-principal" className="skip-link">
+        Aller au contenu principal
+      </a>
+
       <Sidebar
         pageActive={page.id}
         onSelection={selectionnerPage}
@@ -154,7 +171,7 @@ export default function App() {
           onDeconnexion={gererDeconnexion}
         />
 
-        <main className="app__content">
+        <main className="app__content" id="contenu-principal" tabIndex={-1}>
           {erreurApplication && (
             <div className="alert alert--erreur" role="alert">
               {erreurApplication}

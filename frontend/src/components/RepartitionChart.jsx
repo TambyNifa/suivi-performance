@@ -1,4 +1,4 @@
-const couleurs = ["#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd"];
+const couleurs = ["#063e1c", "#0b5d2a", "#15803d", "#22c55e", "#86efac"];
 
 export default function RepartitionChart({ donnees = [] }) {
   const niveaux = ["L1", "L2", "L3", "M1", "M2"];

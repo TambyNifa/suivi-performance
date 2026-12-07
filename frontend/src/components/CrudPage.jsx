@@ -30,12 +30,15 @@ export default function CrudPage({
   api,
   idCle,
   searchKeys = [],
+  filtres = [],
+  correspondAuxFiltres,
   apercu = false,
   messageApercu = "Ce module sera disponible prochainement.",
 }) {
   const charger = api?.lister || listeVide;
   const { donnees, chargement, erreur, recharger } = useListe(charger);
   const [recherche, setRecherche] = useState("");
+  const [valeursFiltres, setValeursFiltres] = useState({});
   const [modal, setModal] = useState(null);
   const [formulaire, setFormulaire] = useState({});
   const [notice, setNotice] = useState(null);
@@ -44,16 +47,19 @@ export default function CrudPage({
   const lignes = useMemo(() => {
     const terme = recherche.trim().toLowerCase();
 
-    if (!terme) {
-      return donnees;
-    }
+    return donnees.filter((ligne) => {
+      const correspondRecherche =
+        !terme ||
+        searchKeys.some((cle) =>
+          String(ligne[cle] ?? "").toLowerCase().includes(terme),
+        );
+      const correspondFiltres =
+        !correspondAuxFiltres ||
+        correspondAuxFiltres(ligne, valeursFiltres);
 
-    return donnees.filter((ligne) =>
-      searchKeys.some((cle) =>
-        String(ligne[cle] ?? "").toLowerCase().includes(terme),
-      ),
-    );
-  }, [donnees, recherche, searchKeys]);
+      return correspondRecherche && correspondFiltres;
+    });
+  }, [correspondAuxFiltres, donnees, recherche, searchKeys, valeursFiltres]);
 
   function champsActifs(mode) {
     return champs.filter((champ) =>
@@ -206,6 +212,39 @@ export default function CrudPage({
               ))}
             </ul>
           )}
+        </div>
+      )}
+
+      {filtres.length > 0 && (
+        <div className="crud-filters" aria-label="Filtres de la liste">
+          {filtres.map((filtre) => {
+            const options =
+              typeof filtre.options === "function"
+                ? filtre.options(donnees)
+                : filtre.options;
+
+            return (
+              <label className="crud-filter" key={filtre.cle}>
+                <span>{filtre.libelle}</span>
+                <select
+                  value={valeursFiltres[filtre.cle] || ""}
+                  onChange={(event) =>
+                    setValeursFiltres((precedentes) => ({
+                      ...precedentes,
+                      [filtre.cle]: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="">{filtre.tousLibelle}</option>
+                  {options.map((option) => (
+                    <option key={String(option.value)} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            );
+          })}
         </div>
       )}
 

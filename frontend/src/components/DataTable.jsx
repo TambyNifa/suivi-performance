@@ -20,9 +20,9 @@ export default function DataTable({
           <thead>
             <tr>
               {colonnes.map((colonne) => (
-                <th key={colonne.cle}>{colonne.libelle}</th>
+                <th scope="col" key={colonne.cle}>{colonne.libelle}</th>
               ))}
-              {avecActions && <th className="table-cell--actions">Actions</th>}
+              {avecActions && <th scope="col" className="table-cell--actions">Actions</th>}
             </tr>
           </thead>
           <tbody>

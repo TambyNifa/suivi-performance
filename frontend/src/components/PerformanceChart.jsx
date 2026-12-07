@@ -34,8 +34,8 @@ export default function PerformanceChart() {
         <svg viewBox="0 0 620 220" role="img" aria-label="Graphique des performances académiques">
           <defs>
             <linearGradient id="remplissagePerformance" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#2563eb" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#15803d" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#15803d" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 

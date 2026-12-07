@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import ActivityList from "../components/ActivityList";
-import Icon from "../components/Icon";
 import PerformanceChart from "../components/PerformanceChart";
 import RepartitionChart from "../components/RepartitionChart";
 import StatCard from "../components/StatCard";
@@ -84,16 +83,25 @@ export default function Dashboard() {
     <div className="page dashboard">
       <div className="dashboard-hero">
         <div>
-          <p className="dashboard-hero__eyebrow"> Année universitaire 2026 - 2027 </p>
-          <h2>Vue d'ensemble de la scolarité</h2>
+          <p className="dashboard-hero__eyebrow">
+            École Nationale d&apos;Informatique · Année universitaire 2026 - 2027
+          </p>
+          <h2>Vue d&apos;ensemble de la scolarité ENI</h2>
           <p>
             Suivez les effectifs, les parcours et les performances académiques
-            de votre établissement en temps réel.
+            de l&apos;Université de Fianarantsoa en temps réel.
           </p>
         </div>
         <div className="dashboard-hero__badge">
-          <Icon name="activity" size={20} />
-          <span>Rapport mensuel</span>
+          <img
+            src="/eni-logo.jpg"
+            alt="Logo ENI"
+            className="dashboard-hero__logo"
+          />
+          <div>
+            <strong>ENI Fianarantsoa</strong>
+            <span>Vert &amp; Blanc · 40 ans d&apos;excellence</span>
+          </div>
         </div>
       </div>
 
@@ -110,29 +118,33 @@ export default function Dashboard() {
           icone="utilisateurs"
           libelle="Étudiants inscrits"
           valeur={nombreEtudiants}
-          detail="Effectif unique cette année"
-          ton="blue"
+          detail="Effectif unique suivi"
+          badge="Actif"
+          ton="green"
         />
         <StatCard
           icone="mentions"
           libelle="Mentions"
           valeur={mentions.donnees.length}
           detail="Mentions actives"
-          ton="indigo"
+          badge="ENI"
+          ton="forest"
         />
         <StatCard
           icone="parcours"
           libelle="Parcours"
           valeur={parcours.donnees.length}
           detail="Filières proposées"
-          ton="cyan"
+          badge="L1 – M2"
+          ton="emerald"
         />
         <StatCard
           icone="matieres"
           libelle="Matières"
           valeur={matieres.donnees.length}
-          detail="Unités d'enseignement"
-          ton="teal"
+          detail="Éléments constitutifs"
+          badge="Maquette"
+          ton="mint"
         />
       </div>
 
